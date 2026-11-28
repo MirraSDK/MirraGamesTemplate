@@ -128,18 +128,23 @@ const unityApp = {
         const mobilePortraitAspectRatio = "{{{ MOBILE_PORTRAIT_ASPECT_RATIO }}}";
         const mobileLandscapeAspectRatio = "{{{ MOBILE_LANDSCAPE_ASPECT_RATIO }}}";
         const desktopAspectRatio = "{{{ DESKTOP_ASPECT_RATIO }}}";
+        // Unlike the exact lock above, this only pillarboxes a frame that is wider than the value.
+        const desktopMaxAspectRatio = "{{{ DESKTOP_MAX_ASPECT_RATIO }}}";
 
         const isMobilePortraitLocked = !this.isEmpty(mobilePortraitAspectRatio);
         const isMobileLandscapeLocked = !this.isEmpty(mobileLandscapeAspectRatio);
         const isDesktopLocked = !this.isEmpty(desktopAspectRatio);
+        const isDesktopLimited = !this.isEmpty(desktopMaxAspectRatio);
 
         console.log('tryLockAspectRatio', {
             mobilePortraitAspectRatio: mobilePortraitAspectRatio,
             mobileLandscapeAspectRatio: mobileLandscapeAspectRatio,
             desktopAspectRatio: desktopAspectRatio,
+            desktopMaxAspectRatio: desktopMaxAspectRatio,
             isMobilePortraitLocked: isMobilePortraitLocked,
             isMobileLandscapeLocked: isMobileLandscapeLocked,
-            isDesktopLocked: isDesktopLocked
+            isDesktopLocked: isDesktopLocked,
+            isDesktopLimited: isDesktopLimited
         });
 
         const container = document.querySelector("#unity-container");
@@ -195,6 +200,12 @@ const unityApp = {
             else {
                 if (isDesktopLocked) {
                     recalculateAspectRatio(unityApp.toNumber(desktopAspectRatio));
+                }
+                else if (isDesktopLimited) {
+                    const maxAspectRatio = unityApp.toNumber(desktopMaxAspectRatio);
+                    if (maxAspectRatio > 0 && container.clientWidth / container.clientHeight > maxAspectRatio) {
+                        recalculateAspectRatio(maxAspectRatio);
+                    }
                 }
             }
             centerCanvas();
