@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=yes" />
 
-    #if CRAZYGAMES_SDK
-    <!-- CrazyGames requires its SDK to load before any other script. MirraSDK reuses it instead of loading it again. -->
+    #if CRAZYGAMES_SDK == "true"
+    <!-- Only the value true turns it on. CrazyGames requires its SDK to load before any other script. MirraSDK reuses it instead of loading it again. -->
     <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
     #endif
 
