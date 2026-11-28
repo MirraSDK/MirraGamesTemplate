@@ -8,11 +8,17 @@ const unityApp = {
 
         // Keys that scroll a page must not scroll the page or the portal page around the game frame. Text fields keep
         // them for editing.
-        const scrollKeys = [" ", "Spacebar", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"];
+        const isTextField = (target) => target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+        const scrollKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"];
         window.addEventListener("keydown", (event) => {
-            const target = event.target;
-            const isTextField = target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-            if (!isTextField && scrollKeys.includes(event.key)) {
+            if (!isTextField(event.target) && scrollKeys.includes(event.key)) {
+                event.preventDefault();
+            }
+        });
+        // Space is cancelled on keypress, not keydown: a cancelled keydown suppresses keypress, which is where Unity
+        // reads typed characters, so a space could no longer be typed into a game text field.
+        window.addEventListener("keypress", (event) => {
+            if (!isTextField(event.target) && (event.key === " " || event.key === "Spacebar")) {
                 event.preventDefault();
             }
         });
