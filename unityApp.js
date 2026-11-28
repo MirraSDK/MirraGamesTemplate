@@ -6,9 +6,13 @@ const unityApp = {
             passive: false,
         });
 
-        // Disable unwanted key events.
+        // Keys that scroll a page must not scroll the page or the portal page around the game frame. Text fields keep
+        // them for editing.
+        const scrollKeys = [" ", "Spacebar", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"];
         window.addEventListener("keydown", (event) => {
-            if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+            const target = event.target;
+            const isTextField = target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+            if (!isTextField && scrollKeys.includes(event.key)) {
                 event.preventDefault();
             }
         });
