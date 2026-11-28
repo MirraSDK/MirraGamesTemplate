@@ -290,10 +290,11 @@ const unityApp = {
 
         // To lower canvas resolution on mobile devices to gain some
         // performance, uncomment the following line:
+        // An empty tag gives 0, which would not mean the browser ratio, so only a positive value is passed.
         const devicePixelRatio = this.toNumber("{{{ DEVICE_PIXEL_RATIO }}}");
         console.log("devicePixelRatio", devicePixelRatio);
-        if (this.isNumber(devicePixelRatio)) {
-            config.devicePixelRatio = this.toNumber(devicePixelRatio);
+        if (this.isNumber(devicePixelRatio) && devicePixelRatio > 0) {
+            config.devicePixelRatio = devicePixelRatio;
         }
 
         loadingBar.style.display = "block";
