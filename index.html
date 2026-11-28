@@ -37,7 +37,12 @@
     </script>
 
     <!-- Page info and stylesheets -->
+    <!-- Unity drops characters such as ":" from the product name; PAGE_TITLE keeps the title as written. -->
+    #if PAGE_TITLE
+    <title>{{{ PAGE_TITLE }}}</title>
+    #else
     <title>{{{ PRODUCT_NAME }}}</title>
+    #endif
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
     <link rel="manifest" href="manifest.webmanifest">
