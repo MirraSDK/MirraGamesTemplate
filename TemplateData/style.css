@@ -12,6 +12,8 @@ html, body {
     background-color: #93a5ee;
     /* REMOVE SCROLL BAR */
     overflow: hidden;
+    /* NO PULL-TO-REFRESH OR SCROLL CHAINING TO THE PORTAL PAGE */
+    overscroll-behavior: none;
     /* REMOVE IOS LONG TAP */
     -webkit-touch-callout: none;
     -webkit-user-select: none;

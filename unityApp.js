@@ -6,9 +6,19 @@ const unityApp = {
             passive: false,
         });
 
-        // Disable unwanted key events.
+        // Keys that scroll a page must not scroll the page or the portal page around the game frame. Text fields keep
+        // them for editing.
+        const isTextField = (target) => target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+        const scrollKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"];
         window.addEventListener("keydown", (event) => {
-            if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+            if (!isTextField(event.target) && scrollKeys.includes(event.key)) {
+                event.preventDefault();
+            }
+        });
+        // Space is cancelled on keypress, not keydown: a cancelled keydown suppresses keypress, which is where Unity
+        // reads typed characters, so a space could no longer be typed into a game text field.
+        window.addEventListener("keypress", (event) => {
+            if (!isTextField(event.target) && (event.key === " " || event.key === "Spacebar")) {
                 event.preventDefault();
             }
         });
@@ -124,18 +134,23 @@ const unityApp = {
         const mobilePortraitAspectRatio = "{{{ MOBILE_PORTRAIT_ASPECT_RATIO }}}";
         const mobileLandscapeAspectRatio = "{{{ MOBILE_LANDSCAPE_ASPECT_RATIO }}}";
         const desktopAspectRatio = "{{{ DESKTOP_ASPECT_RATIO }}}";
+        // Unlike the exact lock above, this only pillarboxes a frame that is wider than the value.
+        const desktopMaxAspectRatio = "{{{ DESKTOP_MAX_ASPECT_RATIO }}}";
 
         const isMobilePortraitLocked = !this.isEmpty(mobilePortraitAspectRatio);
         const isMobileLandscapeLocked = !this.isEmpty(mobileLandscapeAspectRatio);
         const isDesktopLocked = !this.isEmpty(desktopAspectRatio);
+        const isDesktopLimited = !this.isEmpty(desktopMaxAspectRatio);
 
         console.log('tryLockAspectRatio', {
             mobilePortraitAspectRatio: mobilePortraitAspectRatio,
             mobileLandscapeAspectRatio: mobileLandscapeAspectRatio,
             desktopAspectRatio: desktopAspectRatio,
+            desktopMaxAspectRatio: desktopMaxAspectRatio,
             isMobilePortraitLocked: isMobilePortraitLocked,
             isMobileLandscapeLocked: isMobileLandscapeLocked,
-            isDesktopLocked: isDesktopLocked
+            isDesktopLocked: isDesktopLocked,
+            isDesktopLimited: isDesktopLimited
         });
 
         const container = document.querySelector("#unity-container");
@@ -191,6 +206,12 @@ const unityApp = {
             else {
                 if (isDesktopLocked) {
                     recalculateAspectRatio(unityApp.toNumber(desktopAspectRatio));
+                }
+                else if (isDesktopLimited) {
+                    const maxAspectRatio = unityApp.toNumber(desktopMaxAspectRatio);
+                    if (maxAspectRatio > 0 && container.clientWidth / container.clientHeight > maxAspectRatio) {
+                        recalculateAspectRatio(maxAspectRatio);
+                    }
                 }
             }
             centerCanvas();
@@ -275,10 +296,11 @@ const unityApp = {
 
         // To lower canvas resolution on mobile devices to gain some
         // performance, uncomment the following line:
+        // An empty tag gives 0, which would not mean the browser ratio, so only a positive value is passed.
         const devicePixelRatio = this.toNumber("{{{ DEVICE_PIXEL_RATIO }}}");
         console.log("devicePixelRatio", devicePixelRatio);
-        if (this.isNumber(devicePixelRatio)) {
-            config.devicePixelRatio = this.toNumber(devicePixelRatio);
+        if (this.isNumber(devicePixelRatio) && devicePixelRatio > 0) {
+            config.devicePixelRatio = devicePixelRatio;
         }
 
         loadingBar.style.display = "block";

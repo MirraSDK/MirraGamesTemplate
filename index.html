@@ -6,6 +6,11 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=yes" />
 
+    #if CRAZYGAMES_SDK == "true"
+    <!-- Only the value true turns it on. CrazyGames requires its SDK to load before any other script. MirraSDK reuses it instead of loading it again. -->
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+    #endif
+
     <!-- In-memory stand-in for browser storage that throws. A browser that blocks site data for the game frame
          throws as soon as localStorage is read, which stops the SDK at startup. Progress then lasts for the session. -->
     <script>
@@ -32,7 +37,12 @@
     </script>
 
     <!-- Page info and stylesheets -->
+    <!-- Unity drops characters such as ":" from the product name; PAGE_TITLE keeps the title as written. -->
+    #if PAGE_TITLE
+    <title>{{{ PAGE_TITLE }}}</title>
+    #else
     <title>{{{ PRODUCT_NAME }}}</title>
+    #endif
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
     <link rel="manifest" href="manifest.webmanifest">
